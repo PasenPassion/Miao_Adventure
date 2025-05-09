@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a08a646fecbeecb4e864c4d76b5b9de2, type: 3}
+  m_Name: DialogWithGrannyData
+  m_EditorClassIdentifier: 
+  RoleNames:
+  - "\u6211"
+  - "\u8001\u5976\u5976"
+  Role1Images:
+  - {fileID: 2747690628134850419, guid: b670ab75dde984907b8570040daa08c5, type: 3}
+  Role2Images:
+  - {fileID: -2135585597343286014, guid: 5aa8b770bc43046bc8d993d0d5b7f4a5, type: 3}
+  Role3Images: []
+  Role4Images: []
+  Role5Images: []
+  TextContent:
+  - {fileID: 4900000, guid: 3feb0994058206b4c8830c4a25480430, type: 3}
+  - {fileID: 4900000, guid: 78b35be5586544a439da28a20d0a0c51, type: 3}
+  illustrations:
+  - {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}

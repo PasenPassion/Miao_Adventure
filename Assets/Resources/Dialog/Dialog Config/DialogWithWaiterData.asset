@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a08a646fecbeecb4e864c4d76b5b9de2, type: 3}
+  m_Name: DialogWithWaiterData
+  m_EditorClassIdentifier: 
+  RoleNames:
+  - "\u6211"
+  - "\u5973\u5E97\u5458"
+  Role1Images:
+  - {fileID: 2747690628134850419, guid: b670ab75dde984907b8570040daa08c5, type: 3}
+  Role2Images:
+  - {fileID: -2135585597343286014, guid: 5aa8b770bc43046bc8d993d0d5b7f4a5, type: 3}
+  Role3Images: []
+  Role4Images: []
+  Role5Images: []
+  TextContent:
+  - {fileID: 4900000, guid: cc6f23f6ac8f1bd4caa5f2a638b05473, type: 3}
+  - {fileID: 4900000, guid: d5611f5db07e0f8468123015ff3e6e92, type: 3}
+  illustrations:
+  - {fileID: 3625043607559282579, guid: 19fb86013d8c24d6cb8410c0aadf30fa, type: 3}

@@ -19,6 +19,7 @@ public class Player : MonoBehaviour
         if (Input.GetMouseButtonDown(0) && !Dialog.Instance.isDialoging && !comic.activeSelf)
         {
             Vector3 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            Debug.Log(mousePos);
             if (mousePos.x > -9f && mousePos.x < 9f)
             {
                 targetPos = new Vector3(mousePos.x, transform.position.y, transform.position.z);

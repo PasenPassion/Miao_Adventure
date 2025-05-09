@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a08a646fecbeecb4e864c4d76b5b9de2, type: 3}
+  m_Name: DialogWithCameramanData
+  m_EditorClassIdentifier: 
+  RoleNames:
+  - "\u6211"
+  - "\u6444\u50CF\u5E08"
+  Role1Images:
+  - {fileID: 2747690628134850419, guid: b670ab75dde984907b8570040daa08c5, type: 3}
+  Role2Images:
+  - {fileID: -2135585597343286014, guid: 5aa8b770bc43046bc8d993d0d5b7f4a5, type: 3}
+  TextContent:
+  - {fileID: 4900000, guid: 9494c0fc3fed48c4fa15c2295aed0830, type: 3}
+  - {fileID: 4900000, guid: 472c331642920f44f8cf08490385088a, type: 3}
+  illustrations:
+  - {fileID: 7482667652216324306, guid: 48e93eef0688c4a259cb0eddcd8661f7, type: 3}

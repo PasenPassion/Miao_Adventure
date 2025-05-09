@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using DG.Tweening;
 
 namespace Daisy.Toolkit.DialogSystem
 {
@@ -14,23 +15,28 @@ namespace Daisy.Toolkit.DialogSystem
         public bool isDialoging;
         [SerializeField] private Text dialogueText;
         //[SerializeField]private Text dialogueText;
-        [SerializeField] private GameObject dialoguePanel;
+        public GameObject dialoguePanel;
         [SerializeField] private GameObject NextButton;
-        [SerializeField] private Image illustration;
+        [SerializeField] private Transform illustrationPanel;
         [Header("RoleInfo")]
-        [SerializeField] private Image Role;
+        [SerializeField] private Image RoleImage;
         [SerializeField] private Text RoleName;
+        [SerializeField] private Transform OptionPanel;
         public DialogRoleData roleData;
         [Header("文本内容")]
         public TextAsset TextContent;
         [Tooltip("插画内容")]
         Sprite[] illustrations;
         private Queue<string> sentences = new Queue<string>();
+        string sentence;//当前句子
         [Header("-----------------")]
         int sentenceCount = 0;
         [Header("第几句话")]
         public int index = 0;
         bool isFull = false;
+        bool haveOptions = false;
+
+        TriggerEvent triggerEvent;
         private void Awake()
         {
             if (Instance == null)
@@ -41,22 +47,40 @@ namespace Daisy.Toolkit.DialogSystem
             else
                 Destroy(gameObject);
             dialoguePanel.SetActive(false);
-            illustration.gameObject.SetActive(false);
+            illustrationPanel.gameObject.SetActive(false);
+        }
+        private void Init()
+        {
+            dialoguePanel.SetActive(true);
+            //重置角色信息
+            RoleName.text = "";
+            RoleImage.gameObject.SetActive(false);
+            //特殊功能
+            illustrationPanel.gameObject.SetActive(false);
+            OptionPanel.gameObject.SetActive(false);
+            //重置语句进度
+            dialogueText.text = "";
+            haveOptions = false;
+            foreach (Transform child in OptionPanel)
+            {
+                child.gameObject.SetActive(false);
+            }
+
+            isFull = false;
+            NextButton.SetActive(false);
         }
         /// <summary>
         /// 开始对话
         /// </summary>
-        public void StartDialogue(TextAsset textAsset, DialogRoleData roleData, Sprite[] _illustrations)
+        public void StartDialogue(TextAsset textAsset, DialogRoleData roleData, Sprite[] _illustrations, TriggerEvent _triggerEvent)
         {
             this.roleData = roleData;
             TextContent = textAsset;
             illustrations = _illustrations;
+            triggerEvent = _triggerEvent;
 
-            dialoguePanel.SetActive(true);
-            illustration.gameObject.SetActive(false);
-            NextButton.SetActive(false);
-            dialogueText.text = "";
-            isFull = false;
+            Init();
+
             sentences.Clear();
 
             var dialog = TextContent.text.Split('\n');
@@ -77,42 +101,95 @@ namespace Daisy.Toolkit.DialogSystem
         /// </summary>
         public void DisplayNextSentence()
         {
-            isFull = false;
-            NextButton.SetActive(false);
+            Init();
             if (index == sentenceCount)
             {
                 EndDialogue();
                 return;
             }
 
-            string sentence = sentences.Dequeue();
+            sentence = sentences.Dequeue();
             string[] keys = sentence.Split(':');
             //角色信息
-            string roleInfo = keys[0];
-            if (roleInfo[0] == 'A')
+            string type = keys[0];
+            if (type[0] >= 'A' && type[0] <= 'G')
             {
-                RoleName.text = roleData.RoleNames[0];
-                Role.sprite = roleData.Role1Images[roleInfo[1] - '0'];
+                RoleName.text = roleData.RoleNames[type[0] - 'A'];
+                RoleImage.gameObject.SetActive(true);
+                RoleImage.sprite = roleData.Role1Images[type[1] - '0'];
             }
-            else
+            else if (type[0] == 'P')//旁白
             {
-                RoleName.text = roleData.RoleNames[1];
-                Role.sprite = roleData.Role2Images[roleInfo[1] - '0'];
+
             }
-            //显示插图
+            else if (type[0] == 'I')//插图
+            {
+                illustrationPanel.gameObject.SetActive(true);
+
+                var illustration = illustrationPanel.GetChild(0).GetComponent<Image>();
+                //插画编号
+                var id = keys[1][0];
+                illustration.sprite = illustrations[id - '0'];
+                illustration.color = new Color(1, 1, 1, 0);
+                illustration.DOFade(1, 1f);
+
+                dialoguePanel.GetComponent<Image>().DOFade(0, 0.5f).OnComplete(() =>
+                {
+                    dialoguePanel.SetActive(false);
+                });
+            }
+
             if (keys.Length > 2)
             {
-                illustration.gameObject.SetActive(true);
-                illustration.sprite = illustrations[keys[2][0] - '0'];
+                haveOptions = true;
             }
-            else
-            {
-                illustration.gameObject.SetActive(false);
-            }
+
             //对话内容
-            string str = keys[1];
-            StartCoroutine(TypeText(dialogueText, str, 0.05f));
+            if (type[0] != 'I')
+            {
+                string str = keys[1];
+                StartCoroutine(TypeText(dialogueText, str, 0.05f));
+            }
+
             index++;
+        }
+        /// <summary>
+        /// 显示选项
+        /// </summary>
+        void DisplayOptions()
+        {
+            //选项
+            OptionPanel.gameObject.SetActive(true);
+            string[] keys = sentence.Split(':');
+            for (int i = 2; i < keys.Length; i++)
+            {
+                var optionObject = OptionPanel.GetChild(i - 2).gameObject;
+                optionObject.SetActive(true);
+                var option = optionObject.GetComponent<Button>();
+                var optionText = keys[i].Split('|');
+                option.GetComponentInChildren<Text>().text = optionText[0];
+
+                option.onClick.AddListener(() =>
+                {
+                    EndDialogue();
+                });
+
+                if (optionText[1][0] >= '0' && optionText[1][0] <= '9')//触发下一段对话
+                {
+                    var id = optionText[1][0] - '0';
+                    option.onClick.AddListener(() =>
+                    {
+                        triggerEvent.NextDialog(id);
+                    });
+                }
+                else if (optionText[1][0] == 'G')
+                {
+                    option.onClick.AddListener(() =>
+                    {
+                        triggerEvent.EnterGame();
+                    });
+                }
+            }
         }
         /// <summary>
         /// 打字机效果
@@ -128,14 +205,24 @@ namespace Daisy.Toolkit.DialogSystem
                 {
                     _text.text = str;
                     i = str.Length;
-                    NextButton.SetActive(true);
+                    if (haveOptions)
+                    {
+                        DisplayOptions();
+                    }
+                    else
+                        NextButton.SetActive(true);
                 }
                 else
                 {
                     _text.text = str.Substring(0, ++i);
                     if (i == str.Length)
                     {
-                        NextButton.SetActive(true);
+                        if (haveOptions)
+                        {
+                            DisplayOptions();
+                        }
+                        else
+                            NextButton.SetActive(true);
                     }
                     yield return new WaitForSeconds(delay);
                 }
